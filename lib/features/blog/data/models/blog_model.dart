@@ -9,8 +9,11 @@ class BlogModel extends Blog {
     required super.imageUrl,
     required super.topics,
     required super.updatedAt,
+    super.posterName,
   });
 
+  /// Columns of the `blogs` table. The poster's name lives in `profiles`,
+  /// so it is not written here.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id': id,
@@ -23,7 +26,10 @@ class BlogModel extends Blog {
     };
   }
 
+  /// Reads a row of `blogs`. When the query joins `profiles (name)`,
+  /// the poster's name comes along in a nested map.
   factory BlogModel.fromJson(Map<String, dynamic> map) {
+    final profile = map['profiles'];
     return BlogModel(
       id: map['id'] as String,
       posterId: map['poster_id'] as String,
@@ -34,6 +40,9 @@ class BlogModel extends Blog {
       updatedAt: map['updated_at'] == null
           ? DateTime.now()
           : DateTime.parse(map['updated_at']),
+      posterName: profile is Map<String, dynamic>
+          ? profile['name'] as String?
+          : null,
     );
   }
 
@@ -55,6 +64,7 @@ class BlogModel extends Blog {
       imageUrl: imageUrl ?? this.imageUrl,
       topics: topics ?? this.topics,
       updatedAt: updatedAt ?? this.updatedAt,
+      posterName: posterName ?? this.posterName,
     );
   }
 }

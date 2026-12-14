@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 class BlogRepositoryImpl implements BlogRepository {
   final BlogRemoteDataSource blogRemoteDataSource;
   BlogRepositoryImpl(this.blogRemoteDataSource);
+
   @override
   Future<Either<Failure, Blog>> uploadBlog({
     required File image,
@@ -30,8 +31,29 @@ class BlogRepositoryImpl implements BlogRepository {
         topics: topics,
         updatedAt: DateTime.now(),
       );
+
+      // The image is stored under the post's id, then its public URL
+      // is saved with the post.
+      final imageUrl = await blogRemoteDataSource.uploadBlogImage(
+        image: image,
+        blog: blogModel,
+      );
+      blogModel = blogModel.copyWith(imageUrl: imageUrl);
+
+      final uploadedBlog = await blogRemoteDataSource.uploadBlog(blogModel);
+      return right(uploadedBlog);
     } on ServerException catch (e) {
-      return Left(Failure(e.message));
+      return left(Failure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Blog>>> getAllBlogs() async {
+    try {
+      final blogs = await blogRemoteDataSource.getAllBlogs();
+      return right(blogs);
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
     }
   }
 }

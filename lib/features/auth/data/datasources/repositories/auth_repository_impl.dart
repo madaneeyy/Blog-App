@@ -18,7 +18,6 @@ class AuthRepositoryImpl implements AuthRepository {
     } on ServerException catch (e) {
       return left(Failure(e.message));
     }
-    ;
   }
 
   final AuthRemoteDataSource remoteDataSource;

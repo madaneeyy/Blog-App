@@ -4,24 +4,19 @@ A blogging app built with Flutter and Supabase. Users sign up, stay logged in be
 
 The project is also my practice ground for clean architecture in Flutter: each feature is split into data, domain and presentation layers, state is handled with BLoC, and dependencies are wired with get_it.
 
-## Status
+## Features
 
-Work in progress.
-
-| Part | State |
-|---|---|
-| Sign up and log in with email and password (Supabase Auth) | Done |
-| Keeping the user logged in across app restarts | Done |
-| Loading the user's profile from a `profiles` table | Done |
-| Post editor: cover image from the gallery, topic chips, title and body | Done (UI) |
-| Uploading a post and its image to Supabase | Data layer written, not yet connected to the editor |
-| Feed of published posts | Next |
+- Sign up and log in with email and password (Supabase Auth); the session is kept between launches
+- Write a post with a cover image from the gallery, one or more topics, a title and body text
+- The post's image goes to Supabase Storage and the post to Postgres, with clear errors if either fails
+- A feed of every post, newest first, with topics and reading time; pull down to refresh
+- Open a post to read it in full, with the author's name and date
 
 ## Tech stack
 
 - **Flutter** and **Dart** (SDK ^3.8.1)
 - **Supabase**: authentication, Postgres tables and storage for images (`supabase_flutter`)
-- **flutter_bloc**: `AuthBloc` for sign-up and log-in, `AppUserCubit` for the signed-in user
+- **flutter_bloc**: `AuthBloc` for sign-up and log-in, `AppUserCubit` for the signed-in user, `BlogBloc` for publishing and the feed
 - **get_it** for dependency injection
 - **fpdart** `Either` types, so use cases return a failure or a result instead of throwing
 - **image_picker**, **dotted_border** and **uuid** for the post editor
@@ -41,8 +36,8 @@ lib/
 │   │   └── presentation/       AuthBloc, log-in and sign-up pages
 │   └── blog/
 │       ├── data/               Supabase data source for posts and images, BlogModel
-│       ├── domain/             Blog entity, repository contract
-│       └── presentation/       blog page, new-post editor
+│       ├── domain/             Blog entity, repository contract, use cases (upload, get all)
+│       └── presentation/       BlogBloc, feed, post viewer, new-post editor
 ├── init_dependencies.dart      get_it setup
 └── main.dart
 ```
@@ -61,12 +56,7 @@ You need the Flutter SDK and a free Supabase project.
    flutter pub get
    ```
 
-2. In Supabase, create:
-   - a `profiles` table with `id` (uuid, matching `auth.users.id`) and `name`, filled from the sign-up metadata, for example with a trigger on `auth.users`;
-   - a `blogs` table with `id`, `poster_id`, `title`, `content`, `image_url`, `topics` (text array) and `updated_at`;
-   - a public storage bucket called `blog_images`.
-
-   Turn on Row Level Security for both tables, so users can only change their own rows.
+2. Create a free project at [supabase.com](https://supabase.com), open its SQL editor and run [`supabase/schema.sql`](supabase/schema.sql). It creates the `profiles` and `blogs` tables, the trigger that fills `profiles` on sign-up, the public `blog_images` bucket and Row Level Security rules, so anyone can read posts but users can only publish and edit as themselves.
 
 3. Put your project URL and anon key in `lib/core/theme/secrets/app_secrets.dart`.
 
@@ -75,6 +65,14 @@ You need the Flutter SDK and a free Supabase project.
    ```bash
    flutter run
    ```
+
+## Tests
+
+```bash
+flutter test
+```
+
+The tests cover reading posts from Supabase rows, the upload order (image first, then the post with the image's URL), the bloc's states for the feed and for publishing, and the reading-time and date helpers. A fake data source stands in for Supabase, so they run offline.
 
 ## Author
 

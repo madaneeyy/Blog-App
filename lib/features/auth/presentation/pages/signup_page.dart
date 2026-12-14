@@ -30,6 +30,7 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(

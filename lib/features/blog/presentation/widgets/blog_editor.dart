@@ -15,6 +15,9 @@ class BlogEditor extends StatelessWidget {
       controller: controller,
       decoration: InputDecoration(hintText: hintText),
       maxLines: null,
+      validator: (value) => value == null || value.trim().isEmpty
+          ? '$hintText is missing!'
+          : null,
     );
   }
 }

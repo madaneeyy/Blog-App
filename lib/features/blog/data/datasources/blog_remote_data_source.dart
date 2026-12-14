@@ -9,6 +9,7 @@ abstract interface class BlogRemoteDataSource {
     required File image,
     required BlogModel blog,
   });
+  Future<List<BlogModel>> getAllBlogs();
 }
 
 class BlogRemoteDataSourceImpl implements BlogRemoteDataSource {
@@ -41,6 +42,24 @@ class BlogRemoteDataSourceImpl implements BlogRemoteDataSource {
 
       return supabaseClient.storage.from('blog_images').getPublicUrl(blog.id);
     } on StorageException catch (e) {
+      throw ServerException(e.message);
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<List<BlogModel>> getAllBlogs() async {
+    try {
+      // Newest first, with the poster's name joined from `profiles`
+      // through the poster_id foreign key.
+      final rows = await supabaseClient
+          .from('blogs')
+          .select('*, profiles (name)')
+          .order('updated_at', ascending: false);
+
+      return rows.map((row) => BlogModel.fromJson(row)).toList();
+    } on PostgrestException catch (e) {
       throw ServerException(e.message);
     } catch (e) {
       throw ServerException(e.toString());
